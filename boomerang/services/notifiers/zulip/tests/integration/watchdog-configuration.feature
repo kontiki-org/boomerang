@@ -4,8 +4,8 @@ Feature: Configure watchdog heartbeats
   As an operator
   I want a missing watchdog map to reject heartbeats, and an incomplete watchdog configuration to refuse to start
 
-  No app.sentinel section: POST /watchdogs/{name}/heartbeat answers 404.
-  When the section is present, state_path is required, and each endpoint_key must already exist in app.endpoints.
+  Without watchdogs, POST /watchdogs/{name}/heartbeat answers 404.
+  When watchdogs are configured, state_path is required, and each endpoint_key must already exist in app.endpoints.
 
   Scenario: Reject a heartbeat when no watchdog is configured
     Given the zulip-notifier service is running with the following configuration
@@ -89,7 +89,6 @@ Feature: Configure watchdog heartbeats
             channel: ops
             topic: alerts
         sentinel:
-          sweep_seconds: 1
           watchdogs:
             prod:
               token: secret-token
@@ -135,7 +134,6 @@ Feature: Configure watchdog heartbeats
             topic: alerts
         sentinel:
           state_path: /tmp/zulip-watchdog-state.json
-          sweep_seconds: 1
           watchdogs:
             prod:
               token: secret-token

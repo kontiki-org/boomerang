@@ -46,7 +46,6 @@ Feature: Heartbeat an external watchdog
             topic: ops_alerts
         sentinel:
           state_path: /tmp/ntfy-watchdog-state.json
-          sweep_seconds: 1
           watchdogs:
             prod:
               token: secret-token
@@ -110,7 +109,7 @@ Feature: Heartbeat an external watchdog
     Then the ntfy server should contain no publish
 
   Scenario: Notify DOWN when no heartbeat arrives
-    When I wait 16 seconds
+    When I wait 35 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -132,7 +131,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 16 seconds
+    When I wait 35 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -152,7 +151,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 2 seconds
+    When I wait 35 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -165,7 +164,7 @@ Feature: Heartbeat an external watchdog
       """
 
   Scenario: Keep a DOWN watchdog across a restart
-    When I wait 16 seconds
+    When I wait 35 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -186,7 +185,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 2 seconds
+    When I wait 35 seconds
     Then the ntfy server should contain a publish matching
       """
       {

@@ -45,7 +45,6 @@ Feature: Heartbeat an external watchdog by email
             address: ops@example.org
         sentinel:
           state_path: /tmp/email-watchdog-state.json
-          sweep_seconds: 1
           watchdogs:
             prod:
               token: secret-token
@@ -63,7 +62,7 @@ Feature: Heartbeat an external watchdog by email
       }
       """
     Then the HTTP response status is 204
-    When I wait 16 seconds
+    When I wait 35 seconds
     Then MailHog should contain an email matching
       """
       {

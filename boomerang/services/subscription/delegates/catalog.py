@@ -22,10 +22,9 @@ class CatalogNotConfigured(Exception):
 
 class CatalogDelegate(ServiceDelegate):
     async def setup(self):
-        self._alert_connectors = self._configured_service_names("alert_connectors")
-        self._notification_channels = self._configured_service_names(
-            "notification_channels"
-        )
+        app = self.container.settings.app
+        self._alert_connectors = app.alert_connectors
+        self._notification_channels = app.notification_channels
         logging.info(
             "CatalogDelegate configured (connectors=%s notification_channels=%s)",
             self._alert_connectors,
@@ -55,20 +54,6 @@ class CatalogDelegate(ServiceDelegate):
                 raw = NotificationChannelCatalog.model_validate(raw)
             channels.append(raw)
         return NotificationChannelsCatalog(channels=channels)
-
-    def _configured_service_names(self, key):
-        app = self.container.config.get("app")
-        if not isinstance(app, dict) or key not in app or app[key] is None:
-            return None
-        names = []
-        raw = app[key]
-        if isinstance(raw, list):
-            for entry in raw:
-                if isinstance(entry, str):
-                    name = entry.strip()
-                    if name:
-                        names.append(name)
-        return names
 
     @staticmethod
     def _require_configured_names(names, parameter):

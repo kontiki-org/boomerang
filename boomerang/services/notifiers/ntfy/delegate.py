@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -7,20 +8,28 @@ from boomerang_contracts.notification.message import NotificationRequest
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
+from boomerang.services.notifiers.common.endpoints import load_configured_endpoints
 from boomerang.services.notifiers.ntfy.channel_catalog import (
     ntfy_notification_channel_catalog,
-)
-from boomerang.services.notifiers.ntfy.configured_endpoints import (
-    load_configured_endpoints,
 )
 from boomerang.services.notifiers.ntfy.message_formatter import (
     format_ntfy_notification,
     normalize_category_icons,
 )
 
+_TOPIC_RE = re.compile(r"[-_A-Za-z0-9]{1,64}")
+
 
 class NtfyNotifierDelegate(ServiceDelegate):
     async def setup(self):
+        def _check_topic(key, fields):
+            topic = fields.get("topic", "")
+            if not _TOPIC_RE.fullmatch(topic):
+                raise RuntimeError(
+                    f"Invalid app.endpoints configuration for endpoint {key!r}:"
+                    " invalid topic."
+                )
+
         app = self.container.settings.app
         ntfy = app.ntfy
         self._channel_catalog = ntfy_notification_channel_catalog()
@@ -28,6 +37,7 @@ class NtfyNotifierDelegate(ServiceDelegate):
         self.configured_endpoints = load_configured_endpoints(
             app.endpoints,
             self._channel_catalog,
+            _check_topic,
         )
         self._token = ntfy.token
         self._server_url = ntfy.server_url

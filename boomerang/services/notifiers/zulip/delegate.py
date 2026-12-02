@@ -9,20 +9,29 @@ from boomerang_contracts.notification.message import NotificationRequest
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
+from boomerang.services.notifiers.common.endpoints import load_configured_endpoints
 from boomerang.services.notifiers.zulip.channel_catalog import (
     zulip_notification_channel_catalog,
-)
-from boomerang.services.notifiers.zulip.configured_endpoints import (
-    load_configured_endpoints,
 )
 from boomerang.services.notifiers.zulip.message_formatter import (
     format_zulip_notification,
     normalize_category_icons,
 )
 
+_MAX_FIELD_LENGTH = 60
+
 
 class ZulipNotifierDelegate(ServiceDelegate):
     async def setup(self):
+        def _check_destination(key, fields):
+            channel = fields.get("channel", "")
+            topic = fields.get("topic", "")
+            if len(channel) > _MAX_FIELD_LENGTH or len(topic) > _MAX_FIELD_LENGTH:
+                raise RuntimeError(
+                    f"Invalid app.endpoints configuration for endpoint {key!r}:"
+                    " channel and topic must be at most 60 characters."
+                )
+
         app = self.container.settings.app
         zulip = app.zulip
         self._channel_catalog = zulip_notification_channel_catalog()
@@ -30,6 +39,7 @@ class ZulipNotifierDelegate(ServiceDelegate):
         self.configured_endpoints = load_configured_endpoints(
             app.endpoints,
             self._channel_catalog,
+            _check_destination,
         )
         self._api_key = zulip.api_key
         self._bot_email = zulip.bot_email

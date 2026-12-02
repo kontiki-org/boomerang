@@ -38,4 +38,5 @@ class AlertEngineService:
 
     @on_event(ALERT_NORMALIZED_EVENT)
     async def on_alert_normalized(self, payload: NormalizedAlert):
+        """Handle a normalized alert."""
         await self.handle_normalized_alert(payload)

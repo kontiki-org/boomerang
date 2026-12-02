@@ -7,11 +7,9 @@ from boomerang_contracts.notification.message import NotificationRequest
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
+from boomerang.services.notifiers.common.endpoints import load_configured_endpoints
 from boomerang.services.notifiers.email.channel_catalog import (
     email_notification_channel_catalog,
-)
-from boomerang.services.notifiers.email.configured_endpoints import (
-    load_configured_endpoints,
 )
 from boomerang.services.notifiers.email.message_formatter import (
     format_email_notification,

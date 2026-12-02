@@ -1,9 +1,8 @@
 import logging
 from typing import Any
 
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from boomerang.core.service_contracts.subscription import RuleDefinition
 from boomerang.services.subscription.subscription_resolution import (
@@ -57,33 +56,10 @@ class ConfiguredSubscription(RuleDefinition):
         return self
 
 
-def load_configured_subscriptions(raw):
-    if raw is None:
-        return []
-    if not isinstance(raw, dict):
-        raise RuntimeError("Invalid app.subscriptions configuration.")
-
-    records = []
-    for rule_name, entry_raw in raw.items():
-        rule_key = str(rule_name).strip()
-        if not rule_key:
-            raise RuntimeError(
-                "Invalid app.subscriptions configuration: empty rule name."
-            )
-        try:
-            entry = ConfiguredSubscription.model_validate(entry_raw)
-        except ValidationError as exc:
-            raise RuntimeError(
-                "Invalid app.subscriptions configuration for " f"{rule_key}: {exc}"
-            ) from exc
-        records.append(entry)
-    return records
-
-
 class SubscriptionDelegate(ServiceDelegate):
     async def setup(self):
-        raw = get_parameter(self.container.config, "app.subscriptions", None)
-        self._records = load_configured_subscriptions(raw)
+        subscriptions = self.container.settings.app.subscriptions or {}
+        self._records = list(subscriptions.values())
         logging.info(
             "SubscriptionDelegate configured (configured_subscriptions=%s)",
             len(self._records),

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -8,20 +9,28 @@ from boomerang_contracts.notification.message import NotificationRequest
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
+from boomerang.services.notifiers.common.endpoints import load_configured_endpoints
 from boomerang.services.notifiers.telegram.channel_catalog import (
     telegram_notification_channel_catalog,
-)
-from boomerang.services.notifiers.telegram.configured_endpoints import (
-    load_configured_endpoints,
 )
 from boomerang.services.notifiers.telegram.message_formatter import (
     format_telegram_notification,
     normalize_category_icons,
 )
 
+_CHAT_ID_RE = re.compile(r"-?\d+")
+
 
 class TelegramNotifierDelegate(ServiceDelegate):
     async def setup(self) -> None:
+        def _check_chat_id(key, fields):
+            chat_id = fields.get("chat_id", "")
+            if not _CHAT_ID_RE.fullmatch(chat_id):
+                raise RuntimeError(
+                    f"Invalid app.endpoints configuration for endpoint {key!r}:"
+                    " invalid chat_id."
+                )
+
         app = self.container.settings.app
         telegram = app.telegram
         self._channel_catalog = telegram_notification_channel_catalog()
@@ -29,6 +38,7 @@ class TelegramNotifierDelegate(ServiceDelegate):
         self.configured_endpoints = load_configured_endpoints(
             app.endpoints,
             self._channel_catalog,
+            _check_chat_id,
         )
         self._bot_token = telegram.bot_token
         self._api_base_url = telegram.api_base_url

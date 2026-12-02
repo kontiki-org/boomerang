@@ -1,3 +1,4 @@
+from boomerang_contracts.notification.channel_catalog import NotificationChannelCatalog
 from boomerang_contracts.notification.message import NotificationRequest
 from kontiki.messaging import Messenger, on_event, rpc
 from kontiki.registry import degraded_on
@@ -23,12 +24,14 @@ class TelegramNotifierService(SentinelHttp):
     # ------------------------------------------------------------
 
     @rpc
-    async def get_notification_channel_catalog(self):
+    async def get_notification_channel_catalog(self) -> NotificationChannelCatalog:
+        """Return the Telegram channel fields used to configure an endpoint."""
         catalog = await self.delegate.get_notification_channel_catalog()
         return catalog.model_dump(mode="json", exclude_none=True)
 
     @on_event("telegram.alerting.notification.requested")
     async def on_notification_requested(self, payload: NotificationRequest):
+        """Deliver the notification request through Telegram."""
         await self.delegate.send_notification(payload)
 
     # ------------------------------------------------------------

@@ -6,42 +6,46 @@ import urllib.parse
 import urllib.request
 
 from boomerang_contracts.notification.message import NotificationRequest
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
+from boomerang.services.notifiers.common.endpoints import load_configured_endpoints
 from boomerang.services.notifiers.zulip.channel_catalog import (
     zulip_notification_channel_catalog,
-)
-from boomerang.services.notifiers.zulip.configured_endpoints import (
-    load_configured_endpoints,
 )
 from boomerang.services.notifiers.zulip.message_formatter import (
     format_zulip_notification,
     normalize_category_icons,
 )
 
+_MAX_FIELD_LENGTH = 60
+
 
 class ZulipNotifierDelegate(ServiceDelegate):
     async def setup(self):
-        config = self.container.config
+        def _check_destination(key, fields):
+            channel = fields.get("channel", "")
+            topic = fields.get("topic", "")
+            if len(channel) > _MAX_FIELD_LENGTH or len(topic) > _MAX_FIELD_LENGTH:
+                raise RuntimeError(
+                    f"Invalid app.endpoints configuration for endpoint {key!r}:"
+                    " channel and topic must be at most 60 characters."
+                )
+
+        app = self.container.settings.app
+        zulip = app.zulip
         self._channel_catalog = zulip_notification_channel_catalog()
         self.channel_id = self._channel_catalog.channel_id
-        configured_endpoints = get_parameter(config, "app.endpoints", None)
         self.configured_endpoints = load_configured_endpoints(
-            configured_endpoints,
+            app.endpoints,
             self._channel_catalog,
+            _check_destination,
         )
-
-        self._api_key = get_parameter(config, "app.zulip.api_key", "")
-        self._bot_email = get_parameter(config, "app.zulip.bot_email", "")
-        self._site_url = get_parameter(config, "app.zulip.site_url", "")
-        self._degraded_after_failures = int(
-            get_parameter(config, "app.zulip.degraded_after_failures", 3)
-        )
-        self._category_icons = normalize_category_icons(
-            get_parameter(config, "app.zulip.category_icons", None)
-        )
+        self._api_key = zulip.api_key
+        self._bot_email = zulip.bot_email
+        self._site_url = zulip.site_url
+        self._degraded_after_failures = zulip.degraded_after_failures
+        self._category_icons = normalize_category_icons(zulip.category_icons)
         self._consecutive_api_failures = 0
 
     async def get_notification_channel_catalog(self):

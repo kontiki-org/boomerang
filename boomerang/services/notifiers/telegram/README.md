@@ -35,7 +35,7 @@ Structured messages use built-in severity icons (`low` → 🟢 … `critical` �
 ## Install
 
 ```bash
-pip install boomerang-telegram-notifier==1.0.0
+pip install boomerang-telegram-notifier==1.1.0
 ```
 
 The package version is the image tag. After install the command is `boomerang-telegram-notifier`.
@@ -47,7 +47,7 @@ The process joins the environment bus and delivers notifications. LavinMQ and th
 ```bash
 docker run --rm \
   -v "$PWD/stack:/stack:ro" \
-  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.0.0 \
+  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.1.0 \
   --config /stack/common.services.yaml \
   --config /stack/notifiers/telegram.yaml \
   --config /stack/notifiers/telegram_bot_token.yaml
@@ -66,13 +66,12 @@ poetry run boomerang-telegram-notifier \
 
 The process runs outside the environment and watches its heartbeats. Silence (hosts or the broker down) sends Down on this channel; the next heartbeat sends Recovered. `kontiki.amqp.disable: true` keeps startup independent of that environment's broker. The heartbeat route still needs `kontiki.http`.
 
-Omit `app.sentinel` on a notifier that only delivers alerts. `POST /watchdogs/{name}/heartbeat` then answers **404**, and no sweep runs.
+Without watchdogs, `POST /watchdogs/{name}/heartbeat` answers **404** and the sweep does nothing.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `app.sentinel.state_path` | required | JSON file for watchdog state. A missing file on first start is the initial unseen state. An unreadable file fails startup. |
-| `app.sentinel.sweep_seconds` | `1` | How often the process applies timeouts and retries a pending Down or Recovered alert. |
-| `app.sentinel.watchdogs` | `{}` | Map of watchdog name → spec. The name is the `{name}` in the heartbeat URL. |
+| `app.sentinel.state_path` | — | Required when `watchdogs` is non-empty. JSON file for watchdog state. A missing file on first start is the initial unseen state. An unreadable file fails startup. |
+| `app.sentinel.watchdogs` | `{}` | Map of watchdog name → spec. The name is the `{name}` in the heartbeat URL. Omit or leave empty when this process only delivers alerts. |
 
 ### `app.sentinel.watchdogs.<name>`
 
@@ -88,11 +87,11 @@ Omit `app.sentinel` on a notifier that only delivers alerts. `POST /watchdogs/{n
 |------|--------|
 | Known name, matching Bearer | 204 |
 | Known name, missing or wrong Bearer | 401 |
-| Unknown name, or no `app.sentinel` section | 404 |
+| Unknown name, or no watchdogs | 404 |
 
 A watchdog is unseen, UP, or DOWN. The first heartbeat before `timeout_seconds` marks it UP and sends nothing. No heartbeat, or a last heartbeat older than `timeout_seconds`, sends a Down alert. A heartbeat received while DOWN sends a Recovered alert. The state file keeps a DOWN watchdog across a restart.
 
-Those alerts use the notifier’s structured layout. `category` is `kontiki.sentinel`. `event_type` is `down` or `recovered`, so the banner is **Down** or **Recovered**. Down is critical, Recovered is low. The heartbeat name is the attribute `watchdog`. There is no message body. They are sent on the notifier’s own delivery path, not on the bus. A failed send is retried on the next sweep. If the watchdog changes state before that send succeeds, only the latest transition is sent.
+Those alerts use the notifier’s structured layout. `category` is `kontiki.sentinel`. `event_type` is `down` or `recovered`, so the banner is **Down** or **Recovered**. Down is critical, Recovered is low. The heartbeat name is the attribute `watchdog`. There is no message body. They are sent on the notifier’s own delivery path, not on the bus. The sweep runs every 10 seconds. A failed send is retried on the next one. If the watchdog changes state before that send succeeds, only the latest transition is sent.
 
 ```yaml
 kontiki:
@@ -109,7 +108,6 @@ app:
       chat_id: "123456789"
   sentinel:
     state_path: /var/lib/boomerang/sentinel-state.json
-    sweep_seconds: 10
     watchdogs:
       prod:
         token: "change-me"
@@ -122,7 +120,7 @@ docker run --rm \
   -v "$PWD/sentinel.yaml:/sentinel.yaml:ro" \
   -v "$PWD/sentinel-state:/var/lib/boomerang" \
   -p 8004:8004 \
-  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.0.0 \
+  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.1.0 \
   --config /sentinel.yaml
 ```
 

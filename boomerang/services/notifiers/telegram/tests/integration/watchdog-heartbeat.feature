@@ -47,7 +47,6 @@ Feature: Heartbeat an external watchdog
             chat_id: "123456789"
         sentinel:
           state_path: /tmp/telegram-watchdog-state.json
-          sweep_seconds: 1
           watchdogs:
             prod:
               token: secret-token
@@ -111,7 +110,7 @@ Feature: Heartbeat an external watchdog
     Then the Telegram API should contain no sendMessage
 
   Scenario: Notify DOWN when no heartbeat arrives
-    When I wait 16 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -131,7 +130,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 16 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -149,7 +148,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 2 seconds
+    When I wait 15 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -160,7 +159,7 @@ Feature: Heartbeat an external watchdog
       """
 
   Scenario: Keep a DOWN watchdog across a restart
-    When I wait 16 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -179,7 +178,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 2 seconds
+    When I wait 15 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {

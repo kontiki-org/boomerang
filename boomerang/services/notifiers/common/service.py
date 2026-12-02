@@ -1,4 +1,5 @@
 from aiohttp.web import Response
+from kontiki.task.task import task
 from kontiki.web import http
 
 from boomerang.core.exceptions import AuthError, NotFoundError
@@ -22,3 +23,7 @@ class SentinelHttp:
     async def post_watchdog_heartbeat(self, request, name):
         self.sentinel.observe_heartbeat(request, name)
         return Response(status=204)
+
+    @task(interval=10)
+    async def sweep_watchdogs(self):
+        await self.sentinel.sweep()

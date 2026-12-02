@@ -1,4 +1,6 @@
-"""Shared structured-alert content for notifier formatters (telegram, email, ntfy)."""
+# -----
+# Structured alert text shared by the notifier formatters.
+# -----
 
 from __future__ import annotations
 
@@ -7,8 +9,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from boomerang_contracts.notification.message import NotificationMessage
-
-_URL_RE = re.compile(r"https?://[^\s]+")
 
 SEVERITY_ICONS = {
     "low": "🟢",
@@ -37,18 +37,18 @@ def parse_structured_alert(message: NotificationMessage):
     context = message.context
     data = context.data if context is not None else {}
 
-    category = as_text(data.get("category")).lower()
+    category = _as_text(data.get("category")).lower()
     is_alert = category or (
         context is not None and context.kind.strip().lower() == "alert"
     )
     if not is_alert:
         return None
 
-    event_type = as_text(data.get("event_type")).lower()
-    severity = as_text(data.get("severity")).lower() or "unknown"
-    attributes = normalize_attributes(data.get("attributes"))
-    detail_url = detail_url_from(attributes, body)
-    summary = summary_without_url(body, attributes)
+    event_type = _as_text(data.get("event_type")).lower()
+    severity = _as_text(data.get("severity")).lower() or "unknown"
+    attributes = _normalize_attributes(data.get("attributes"))
+    detail_url = _detail_url_from(attributes, body)
+    summary = _summary_without_url(body, attributes)
     message_text = ""
     if summary and summary != title:
         message_text = summary
@@ -57,13 +57,13 @@ def parse_structured_alert(message: NotificationMessage):
     for key, value in attributes.items():
         if key == "url" or value is None or value == "":
             continue
-        attr_rows.append((humanize_key(key), format_value(value)))
+        attr_rows.append((_humanize_key(key), _format_value(value)))
 
     return StructuredAlertParts(
         category=category,
         event_type=event_type,
         severity=severity,
-        banner_label=resolve_banner_label(category, event_type),
+        banner_label=_resolve_banner_label(category, event_type),
         title=title,
         message=message_text,
         attributes=tuple(attr_rows),
@@ -83,74 +83,6 @@ def resolve_category_icon(category, category_icons):
     return ""
 
 
-def resolve_banner_label(category, event_type):
-    if event_type and event_type != "*":
-        return humanize_key(event_type)
-    if category:
-        return humanize_key(category.split(".")[-1])
-    return "Alert"
-
-
-def detail_url_from(attributes, body):
-    url = attributes.get("url")
-    if isinstance(url, str) and url.startswith(("http://", "https://")):
-        return url.strip()
-
-    match = _URL_RE.search(body)
-    if match:
-        return match.group(0).rstrip(").,]")
-    return ""
-
-
-def summary_without_url(body, attributes):
-    detail_url = detail_url_from(attributes, body)
-    if not body:
-        return ""
-
-    cleaned = body
-    if detail_url:
-        cleaned = cleaned.replace(detail_url, "")
-    cleaned = cleaned.replace("Detail:", "").strip()
-    if detail_url:
-        cleaned = cleaned.rstrip(" .\n")
-    if not cleaned:
-        return ""
-    return cleaned
-
-
-def normalize_attributes(raw):
-    if not isinstance(raw, dict):
-        return {}
-    normalized = {}
-    for key, value in raw.items():
-        if not isinstance(key, str):
-            continue
-        normalized_key = key.strip().lower()
-        if normalized_key:
-            normalized[normalized_key] = value
-    return normalized
-
-
-def format_value(value):
-    if isinstance(value, bool):
-        return "yes" if value else "no"
-    if isinstance(value, float):
-        if value.is_integer():
-            return str(int(value))
-        return str(value)
-    return str(value)
-
-
-def humanize_key(key):
-    return key.replace("_", " ").strip().title()
-
-
-def as_text(value):
-    if value is None:
-        return ""
-    return str(value).strip()
-
-
 def escape_html(text):
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -167,3 +99,78 @@ def normalize_category_icons(raw: Any):
         if normalized_key and icon:
             normalized[normalized_key] = icon
     return normalized
+
+
+# -----
+# Internal
+# -----
+
+_URL_RE = re.compile(r"https?://[^\s]+")
+
+
+def _resolve_banner_label(category, event_type):
+    if event_type and event_type != "*":
+        return _humanize_key(event_type)
+    if category:
+        return _humanize_key(category.split(".")[-1])
+    return "Alert"
+
+
+def _detail_url_from(attributes, body):
+    url = attributes.get("url")
+    if isinstance(url, str) and url.startswith(("http://", "https://")):
+        return url.strip()
+
+    match = _URL_RE.search(body)
+    if match:
+        return match.group(0).rstrip(").,]")
+    return ""
+
+
+def _summary_without_url(body, attributes):
+    detail_url = _detail_url_from(attributes, body)
+    if not body:
+        return ""
+
+    cleaned = body
+    if detail_url:
+        cleaned = cleaned.replace(detail_url, "")
+    cleaned = cleaned.replace("Detail:", "").strip()
+    if detail_url:
+        cleaned = cleaned.rstrip(" .\n")
+    if not cleaned:
+        return ""
+    return cleaned
+
+
+def _normalize_attributes(raw):
+    if not isinstance(raw, dict):
+        return {}
+    normalized = {}
+    for key, value in raw.items():
+        if not isinstance(key, str):
+            continue
+        normalized_key = key.strip().lower()
+        if normalized_key:
+            normalized[normalized_key] = value
+    return normalized
+
+
+def _format_value(value):
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, float):
+        if value.is_integer():
+            return str(int(value))
+        return str(value)
+    return str(value)
+
+
+def _humanize_key(key):
+    return key.replace("_", " ").strip().title()
+
+
+def _as_text(value):
+    if value is None:
+        return ""
+    return str(value).strip()

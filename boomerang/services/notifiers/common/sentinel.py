@@ -1,4 +1,3 @@
-import asyncio
 import json
 import logging
 import os
@@ -11,7 +10,6 @@ from boomerang_contracts.notification.message import (
     NotificationMessage,
     NotificationRequest,
 )
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import AuthError, NotFoundError
@@ -33,64 +31,37 @@ class SentinelDelegate(ServiceDelegate):
         self._notifier = notifier
         self._watchdogs = {}
         self._state_path = ""
-        self._sweep_seconds = 1
         self._started_at = 0.0
-        self._sweep_task = None
         self._records = {}
         super().__init__()
 
     async def setup(self):
         # Helper function to validate watchdog configuration
         def _watchdog_spec(spec, endpoints):
-            endpoint_key = spec["endpoint_key"]
+            endpoint_key = spec.endpoint_key
             if endpoints.get(endpoint_key) is None:
                 raise RuntimeError(
                     "Invalid app.sentinel configuration: "
                     f"endpoint key {endpoint_key!r} is unknown."
                 )
             return {
-                "token": spec["token"],
-                "timeout_seconds": spec["timeout_seconds"],
+                "token": spec.token,
+                "timeout_seconds": spec.timeout_seconds,
                 "endpoint_key": endpoint_key,
             }
 
-        raw = get_parameter(self.container.config, "app.sentinel", None)
-        if raw is None:
+        sentinel = self.container.settings.app.sentinel
+        if not sentinel.watchdogs:
             return
-        state_path = raw.get("state_path")
-        if not state_path:
-            raise RuntimeError(
-                "Invalid app.sentinel configuration: sentinel state path is required."
-            )
         endpoints = self._notifier.configured_endpoints
         watchdogs = {}
-        for name, spec in raw.get("watchdogs", {}).items():
+        for name, spec in sentinel.watchdogs.items():
             watchdogs[name] = _watchdog_spec(spec, endpoints)
-        if watchdogs:
-            logging.info(
-                "Sentinel heartbeats enabled for %s", ", ".join(sorted(watchdogs))
-            )
+        logging.info("Sentinel heartbeats enabled for %s", ", ".join(sorted(watchdogs)))
         self._watchdogs = watchdogs
-        self._state_path = state_path
-        self._sweep_seconds = raw.get("sweep_seconds", 1)
+        self._state_path = sentinel.state_path
         self._started_at = time.time()
         self._load()
-
-    async def start(self):
-        if self._watchdogs is None:
-            return
-        self._sweep_task = asyncio.create_task(self._run())
-
-    async def stop(self):
-        task = self._sweep_task
-        if task is None:
-            return
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
-        self._sweep_task = None
 
     def observe_heartbeat(self, request, name):
         def _bearer_token(headers):
@@ -109,20 +80,7 @@ class SentinelDelegate(ServiceDelegate):
             raise AuthError()
         self._observe(name, time.time())
 
-    async def _run(self):
-        logging.info("Starting sentinel sweep every %s seconds.", self._sweep_seconds)
-        while True:
-            try:
-                await self._dispatch()
-                await asyncio.sleep(self._sweep_seconds)
-            except asyncio.CancelledError:
-                logging.info("Sentinel sweep cancelled.")
-                break
-            except Exception as exc:
-                logging.error("Sentinel sweep failed: %s", exc)
-                await asyncio.sleep(self._sweep_seconds)
-
-    async def _dispatch(self):
+    async def sweep(self):
         # Helper function to dispatch a notification
         def _notification(channel, name, kind, endpoint_key):
             if kind is WatchdogTransition.DOWN:

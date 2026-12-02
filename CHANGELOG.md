@@ -1,5 +1,17 @@
 # Changelog
 
+## [subscription/1.1.0] - 2026-12-02
+
+- Requires Kontiki `>=2.6.0,<3.0.0`.
+- `get_recipients_for_alert` takes a `NormalizedAlert`. A payload that does not match returns `INVALID_ARGUMENT`.
+- An unknown key under `app` prevents startup.
+
+## [email-notifier/1.1.0], [telegram-notifier/1.1.0], [ntfy-notifier/1.1.0], [zulip-notifier/1.1.0] - 2026-12-02
+
+- Requires Kontiki `>=2.6.0,<3.0.0`.
+- The sentinel sweep runs every 10 seconds. `app.sentinel.sweep_seconds` is not a configuration key. `state_path` is required when `watchdogs` is non-empty.
+- An unknown key under `app` prevents startup.
+
 ## Repository — 2026-11-25
 
 - Example stack and integration tests use LavinMQ 2.11 (`cloudamqp/lavinmq:2.11.1`).

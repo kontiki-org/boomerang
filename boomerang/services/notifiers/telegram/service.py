@@ -7,11 +7,13 @@ from boomerang.core.service_contracts.notifiers.telegram.service import (
 )
 from boomerang.services.notifiers.common.sentinel import SentinelDelegate
 from boomerang.services.notifiers.common.service import SentinelHttp
+from boomerang.services.notifiers.telegram.config import TelegramNotifierConfig
 from boomerang.services.notifiers.telegram.delegate import TelegramNotifierDelegate
 
 
 class TelegramNotifierService(SentinelHttp):
     name = TELEGRAM_NOTIFIER_SERVICE_NAME
+    config_model = TelegramNotifierConfig
     delegate = TelegramNotifierDelegate()
     sentinel = SentinelDelegate(delegate)
     messenger = Messenger()

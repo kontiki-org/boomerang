@@ -109,7 +109,7 @@ Feature: Heartbeat an external watchdog
     Then the ntfy server should contain no publish
 
   Scenario: Notify DOWN when no heartbeat arrives
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -131,7 +131,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -151,7 +151,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 15 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -164,7 +164,7 @@ Feature: Heartbeat an external watchdog
       """
 
   Scenario: Keep a DOWN watchdog across a restart
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the ntfy server should contain a publish matching
       """
       {
@@ -185,7 +185,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 15 seconds
     Then the ntfy server should contain a publish matching
       """
       {

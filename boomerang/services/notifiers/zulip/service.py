@@ -7,11 +7,13 @@ from boomerang.core.service_contracts.notifiers.zulip.service import (
 )
 from boomerang.services.notifiers.common.sentinel import SentinelDelegate
 from boomerang.services.notifiers.common.service import SentinelHttp
+from boomerang.services.notifiers.zulip.config import ZulipNotifierConfig
 from boomerang.services.notifiers.zulip.delegate import ZulipNotifierDelegate
 
 
 class ZulipNotifierService(SentinelHttp):
     name = ZULIP_NOTIFIER_SERVICE_NAME
+    config_model = ZulipNotifierConfig
     delegate = ZulipNotifierDelegate()
     sentinel = SentinelDelegate(delegate)
     messenger = Messenger()

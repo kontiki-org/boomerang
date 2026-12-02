@@ -567,14 +567,14 @@ colors = ["colorama (>=0.4.6)"]
 
 [[package]]
 name = "kontiki"
-version = "2.0.0"
+version = "2.6.0"
 description = "Microservices framework in Python."
 optional = false
 python-versions = "<4.0,>=3.11"
 groups = ["main"]
 files = [
-    {file = "kontiki-2.0.0-py3-none-any.whl", hash = "sha256:dfb8d7b9ff66041fd8fbc08f25c275cbd24c0c0112f09519ff7ead84ac5dfd21"},
-    {file = "kontiki-2.0.0.tar.gz", hash = "sha256:3d354a326ad2859abb129d745cebee5f4bd483a7bba12def68675c86ff4b4cf7"},
+    {file = "kontiki-2.6.0-py3-none-any.whl", hash = "sha256:85a8030904f38ac127e366f12b3fdc1c90352301c56f78755d75b52414dd57d6"},
+    {file = "kontiki-2.6.0.tar.gz", hash = "sha256:74175bebb50112d7d83453286befde7e956e0417f4c0a8047cd6ad107aeabbb4"},
 ]
 
 [package.dependencies]
@@ -1449,4 +1449,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<4.0"
-content-hash = "b3747a646882541ed0691aae59f0088c28eac1c076eea6ec79fb1157726658b2"
+content-hash = "9809bcd999c372a1104fcb8b0281b96db407d8725f4beda7587db3ca04f88ca2"

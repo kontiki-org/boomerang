@@ -62,7 +62,7 @@ Feature: Heartbeat an external watchdog by email
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then MailHog should contain an email matching
       """
       {

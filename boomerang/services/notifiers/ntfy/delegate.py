@@ -4,7 +4,6 @@ import urllib.error
 import urllib.request
 
 from boomerang_contracts.notification.message import NotificationRequest
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
@@ -22,25 +21,18 @@ from boomerang.services.notifiers.ntfy.message_formatter import (
 
 class NtfyNotifierDelegate(ServiceDelegate):
     async def setup(self):
-        config = self.container.config
+        app = self.container.settings.app
+        ntfy = app.ntfy
         self._channel_catalog = ntfy_notification_channel_catalog()
         self.channel_id = self._channel_catalog.channel_id
-        configured_endpoints = get_parameter(config, "app.endpoints", None)
         self.configured_endpoints = load_configured_endpoints(
-            configured_endpoints,
+            app.endpoints,
             self._channel_catalog,
         )
-
-        self._token = get_parameter(config, "app.ntfy.token", "")
-        self._server_url = get_parameter(
-            config, "app.ntfy.server_url", "https://ntfy.sh"
-        )
-        self._degraded_after_failures = int(
-            get_parameter(config, "app.ntfy.degraded_after_failures", 3)
-        )
-        self._category_icons = normalize_category_icons(
-            get_parameter(config, "app.ntfy.category_icons", None)
-        )
+        self._token = ntfy.token
+        self._server_url = ntfy.server_url
+        self._degraded_after_failures = ntfy.degraded_after_failures
+        self._category_icons = normalize_category_icons(ntfy.category_icons)
         self._consecutive_api_failures = 0
 
     async def get_notification_channel_catalog(self):

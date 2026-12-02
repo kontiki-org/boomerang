@@ -4,7 +4,6 @@ from email.message import EmailMessage
 
 from boomerang_contracts.notification.channel_catalog import NotificationChannelCatalog
 from boomerang_contracts.notification.message import NotificationRequest
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import ValidationError
@@ -21,28 +20,21 @@ from boomerang.services.notifiers.email.message_formatter import (
 
 class EmailNotifierDelegate(ServiceDelegate):
     async def setup(self) -> None:
-        config = self.container.config
+        app = self.container.settings.app
+        email = app.email
         self._channel_catalog = email_notification_channel_catalog()
         self.channel_id = self._channel_catalog.channel_id
-        configured_endpoints = get_parameter(config, "app.endpoints", None)
         self.configured_endpoints = load_configured_endpoints(
-            configured_endpoints,
+            app.endpoints,
             self._channel_catalog,
         )
-
-        self._smtp_host = get_parameter(config, "app.email.smtp.host", "localhost")
-        self._smtp_port = int(get_parameter(config, "app.email.smtp.port", 25))
-        self._smtp_use_starttls = bool(
-            get_parameter(config, "app.email.smtp.use_starttls", True)
-        )
-        self._smtp_username = get_parameter(config, "app.email.smtp.username", "")
-        self._smtp_password = get_parameter(config, "app.email.smtp.password", "")
-        self._from_address = get_parameter(
-            config, "app.email.from.address", "no-reply@example.org"
-        )
-        self._degraded_after_failures = int(
-            get_parameter(config, "app.email.degraded_after_failures", 3)
-        )
+        self._smtp_host = email.smtp.host
+        self._smtp_port = email.smtp.port
+        self._smtp_use_starttls = email.smtp.use_starttls
+        self._smtp_username = email.smtp.username
+        self._smtp_password = email.smtp.password
+        self._from_address = email.from_.address
+        self._degraded_after_failures = email.degraded_after_failures
         self._consecutive_smtp_failures = 0
 
     async def get_notification_channel_catalog(self) -> NotificationChannelCatalog:

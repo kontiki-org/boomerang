@@ -110,7 +110,7 @@ Feature: Heartbeat an external watchdog
     Then the Telegram API should contain no sendMessage
 
   Scenario: Notify DOWN when no heartbeat arrives
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -130,7 +130,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -148,7 +148,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 15 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -159,7 +159,7 @@ Feature: Heartbeat an external watchdog
       """
 
   Scenario: Keep a DOWN watchdog across a restart
-    When I wait 35 seconds
+    When I wait 25 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {
@@ -178,7 +178,7 @@ Feature: Heartbeat an external watchdog
       }
       """
     Then the HTTP response status is 204
-    When I wait 35 seconds
+    When I wait 15 seconds
     Then the Telegram API should contain a sendMessage matching
       """
       {

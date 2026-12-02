@@ -7,11 +7,13 @@ from boomerang.core.service_contracts.notifiers.email.service import (
 )
 from boomerang.services.notifiers.common.sentinel import SentinelDelegate
 from boomerang.services.notifiers.common.service import SentinelHttp
+from boomerang.services.notifiers.email.config import EmailNotifierConfig
 from boomerang.services.notifiers.email.delegate import EmailNotifierDelegate
 
 
 class EmailNotifierService(SentinelHttp):
     name = EMAIL_NOTIFIER_SERVICE_NAME
+    config_model = EmailNotifierConfig
     delegate = EmailNotifierDelegate()
     sentinel = SentinelDelegate(delegate)
     messenger = Messenger()

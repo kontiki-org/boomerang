@@ -7,11 +7,13 @@ from boomerang.core.service_contracts.notifiers.ntfy.service import (
 )
 from boomerang.services.notifiers.common.sentinel import SentinelDelegate
 from boomerang.services.notifiers.common.service import SentinelHttp
+from boomerang.services.notifiers.ntfy.config import NtfyNotifierConfig
 from boomerang.services.notifiers.ntfy.delegate import NtfyNotifierDelegate
 
 
 class NtfyNotifierService(SentinelHttp):
     name = NTFY_NOTIFIER_SERVICE_NAME
+    config_model = NtfyNotifierConfig
     delegate = NtfyNotifierDelegate()
     sentinel = SentinelDelegate(delegate)
     messenger = Messenger()

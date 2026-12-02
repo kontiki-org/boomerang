@@ -24,6 +24,6 @@ class SentinelHttp:
         self.sentinel.observe_heartbeat(request, name)
         return Response(status=204)
 
-    @task(interval=30)
+    @task(interval=10)
     async def sweep_watchdogs(self):
         await self.sentinel.sweep()

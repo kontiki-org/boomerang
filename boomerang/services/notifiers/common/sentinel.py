@@ -10,7 +10,6 @@ from boomerang_contracts.notification.message import (
     NotificationMessage,
     NotificationRequest,
 )
-from kontiki.configuration.parameter import get_parameter
 from kontiki.delegate import ServiceDelegate
 
 from boomerang.core.exceptions import AuthError, NotFoundError
@@ -39,36 +38,28 @@ class SentinelDelegate(ServiceDelegate):
     async def setup(self):
         # Helper function to validate watchdog configuration
         def _watchdog_spec(spec, endpoints):
-            endpoint_key = spec["endpoint_key"]
+            endpoint_key = spec.endpoint_key
             if endpoints.get(endpoint_key) is None:
                 raise RuntimeError(
                     "Invalid app.sentinel configuration: "
                     f"endpoint key {endpoint_key!r} is unknown."
                 )
             return {
-                "token": spec["token"],
-                "timeout_seconds": spec["timeout_seconds"],
+                "token": spec.token,
+                "timeout_seconds": spec.timeout_seconds,
                 "endpoint_key": endpoint_key,
             }
 
-        raw = get_parameter(self.container.config, "app.sentinel", None)
-        if not isinstance(raw, dict):
+        sentinel = self.container.settings.app.sentinel
+        if not sentinel.watchdogs:
             return
-        watchdogs_raw = raw.get("watchdogs") or {}
-        if not watchdogs_raw:
-            return
-        state_path = raw.get("state_path")
-        if not state_path:
-            raise RuntimeError(
-                "Invalid app.sentinel configuration: sentinel state path is required."
-            )
         endpoints = self._notifier.configured_endpoints
         watchdogs = {}
-        for name, spec in watchdogs_raw.items():
+        for name, spec in sentinel.watchdogs.items():
             watchdogs[name] = _watchdog_spec(spec, endpoints)
         logging.info("Sentinel heartbeats enabled for %s", ", ".join(sorted(watchdogs)))
         self._watchdogs = watchdogs
-        self._state_path = state_path
+        self._state_path = sentinel.state_path
         self._started_at = time.time()
         self._load()
 

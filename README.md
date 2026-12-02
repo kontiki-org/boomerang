@@ -7,7 +7,7 @@ A producer emits a `NormalizedAlert`. Subscription and the alert engine match YA
 Producer → NormalizedAlert → subscription + alert-engine → NotificationRequest → notifier
 ```
 
-LavinMQ ≥ 2.11 is the reference broker. RabbitMQ ≥ 4.3 runs the same declarations. Who gets notified is `app.subscriptions` and the notifier’s `app.endpoints`.
+This repository requires Kontiki `>=2.6.0,<3.0.0`. LavinMQ ≥ 2.11 is the reference broker. RabbitMQ ≥ 4.3 runs the same declarations. Who gets notified is `app.subscriptions` and the notifier’s `app.endpoints`.
 
 
 ## Services
@@ -25,8 +25,8 @@ The package version is the image tag. Install one service per environment.
 
 | Images | Kontiki |
 |--------|---------|
-| `subscription`, `email-notifier`, `telegram-notifier`, `ntfy-notifier`, `zulip-notifier` `1.1.0` | `>=2.6.0,<3.0.0` |
-| `subscription`, `alert-engine`, `email-notifier`, `telegram-notifier`, `ntfy-notifier` `1.0.0` ; `zulip-notifier` `1.0.1` | `>=2.0.0,<3.0.0` |
+| `1.1.0` — subscription, email-notifier, telegram-notifier, ntfy-notifier, zulip-notifier | `>=2.6.0,<3.0.0` |
+| `1.0.0` — subscription, alert-engine, email-notifier, telegram-notifier, ntfy-notifier ; zulip-notifier `1.0.1` | `>=2.0.0,<3.0.0` |
 
 ## Contracts
 

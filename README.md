@@ -7,21 +7,26 @@ A producer emits a `NormalizedAlert`. Subscription and the alert engine match YA
 Producer → NormalizedAlert → subscription + alert-engine → NotificationRequest → notifier
 ```
 
-Kontiki 2. LavinMQ ≥ 2.11 is the reference broker. RabbitMQ ≥ 4.3 runs the same declarations. Who gets notified is `app.subscriptions` and the notifier’s `app.endpoints`.
+LavinMQ ≥ 2.11 is the reference broker. RabbitMQ ≥ 4.3 runs the same declarations. Who gets notified is `app.subscriptions` and the notifier’s `app.endpoints`.
 
 
 ## Services
 
 | Service | Image | Package |
 |---------|--------|---------|
-| [Subscription](boomerang/services/subscription/README.md) | `ghcr.io/kontiki-org/boomerang-subscription:1.0.0` | `boomerang-subscription` |
+| [Subscription](boomerang/services/subscription/README.md) | `ghcr.io/kontiki-org/boomerang-subscription:1.1.0` | `boomerang-subscription` |
 | [Alert engine](boomerang/services/alert_engine/README.md) | `ghcr.io/kontiki-org/boomerang-alert-engine:1.0.0` | `boomerang-alert-engine` |
-| [Email](boomerang/services/notifiers/email/README.md) | `ghcr.io/kontiki-org/boomerang-email-notifier:1.0.0` | `boomerang-email-notifier` |
-| [Telegram](boomerang/services/notifiers/telegram/README.md) | `ghcr.io/kontiki-org/boomerang-telegram-notifier:1.0.0` | `boomerang-telegram-notifier` |
-| [ntfy](boomerang/services/notifiers/ntfy/README.md) | `ghcr.io/kontiki-org/boomerang-ntfy-notifier:1.0.0` | `boomerang-ntfy-notifier` |
-| [Zulip](boomerang/services/notifiers/zulip/README.md) | `ghcr.io/kontiki-org/boomerang-zulip-notifier:1.0.1` | `boomerang-zulip-notifier` |
+| [Email](boomerang/services/notifiers/email/README.md) | `ghcr.io/kontiki-org/boomerang-email-notifier:1.1.0` | `boomerang-email-notifier` |
+| [Telegram](boomerang/services/notifiers/telegram/README.md) | `ghcr.io/kontiki-org/boomerang-telegram-notifier:1.1.0` | `boomerang-telegram-notifier` |
+| [ntfy](boomerang/services/notifiers/ntfy/README.md) | `ghcr.io/kontiki-org/boomerang-ntfy-notifier:1.1.0` | `boomerang-ntfy-notifier` |
+| [Zulip](boomerang/services/notifiers/zulip/README.md) | `ghcr.io/kontiki-org/boomerang-zulip-notifier:1.1.0` | `boomerang-zulip-notifier` |
 
 The package version is the image tag. Install one service per environment.
+
+| Images | Kontiki |
+|--------|---------|
+| `subscription`, `email-notifier`, `telegram-notifier`, `ntfy-notifier`, `zulip-notifier` `1.1.0` | `>=2.6.0,<3.0.0` |
+| `subscription`, `alert-engine`, `email-notifier`, `telegram-notifier`, `ntfy-notifier` `1.0.0` ; `zulip-notifier` `1.0.1` | `>=2.0.0,<3.0.0` |
 
 ## Contracts
 

@@ -45,7 +45,7 @@ HTTP catalogs listen on port 8002. LavinMQ and the registry come from `stack/com
 ## Install
 
 ```bash
-pip install boomerang-subscription==1.0.0
+pip install boomerang-subscription==1.1.0
 ```
 
 The package version is the image tag. After install the command is `boomerang-subscription`.
@@ -55,7 +55,7 @@ The package version is the image tag. After install the command is `boomerang-su
 ```bash
 docker run --rm \
   -v "$PWD/stack:/stack:ro" \
-  ghcr.io/kontiki-org/boomerang-subscription:1.0.0 \
+  ghcr.io/kontiki-org/boomerang-subscription:1.1.0 \
   --config /stack/common.services.yaml \
   --config /stack/subscription.yaml
 ```

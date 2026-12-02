@@ -44,7 +44,7 @@ The bot must already be a member of the channel and allowed to post. The first s
 ## Install
 
 ```bash
-pip install boomerang-zulip-notifier==1.0.1
+pip install boomerang-zulip-notifier==1.1.0
 ```
 
 The package version is the image tag. After install the command is `boomerang-zulip-notifier`.
@@ -56,7 +56,7 @@ The process joins the environment bus and delivers notifications. LavinMQ and th
 ```bash
 docker run --rm \
   -v "$PWD/stack:/stack:ro" \
-  ghcr.io/kontiki-org/boomerang-zulip-notifier:1.0.1 \
+  ghcr.io/kontiki-org/boomerang-zulip-notifier:1.1.0 \
   --config /stack/common.services.yaml \
   --config /stack/notifiers/zulip.yaml
 ```
@@ -130,7 +130,7 @@ docker run --rm \
   -v "$PWD/sentinel.yaml:/sentinel.yaml:ro" \
   -v "$PWD/sentinel-state:/var/lib/boomerang" \
   -p 8007:8007 \
-  ghcr.io/kontiki-org/boomerang-zulip-notifier:1.0.1 \
+  ghcr.io/kontiki-org/boomerang-zulip-notifier:1.1.0 \
   --config /sentinel.yaml
 ```
 

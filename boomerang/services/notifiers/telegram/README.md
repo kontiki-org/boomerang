@@ -35,7 +35,7 @@ Structured messages use built-in severity icons (`low` → 🟢 … `critical` �
 ## Install
 
 ```bash
-pip install boomerang-telegram-notifier==1.0.0
+pip install boomerang-telegram-notifier==1.1.0
 ```
 
 The package version is the image tag. After install the command is `boomerang-telegram-notifier`.
@@ -47,7 +47,7 @@ The process joins the environment bus and delivers notifications. LavinMQ and th
 ```bash
 docker run --rm \
   -v "$PWD/stack:/stack:ro" \
-  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.0.0 \
+  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.1.0 \
   --config /stack/common.services.yaml \
   --config /stack/notifiers/telegram.yaml \
   --config /stack/notifiers/telegram_bot_token.yaml
@@ -120,7 +120,7 @@ docker run --rm \
   -v "$PWD/sentinel.yaml:/sentinel.yaml:ro" \
   -v "$PWD/sentinel-state:/var/lib/boomerang" \
   -p 8004:8004 \
-  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.0.0 \
+  ghcr.io/kontiki-org/boomerang-telegram-notifier:1.1.0 \
   --config /sentinel.yaml
 ```
 
